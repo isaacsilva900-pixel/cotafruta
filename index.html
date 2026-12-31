@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Cota Fruta</title>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0B5E3B"><link rel="icon" href="icon-192.png"><title>Cota Fruta</title>
 <meta name="claude:search" content="Prévia de um app de cotação de frutas em visual claro e verde, com preço por kg e por caixa, gráficos, preço-alvo, calendário de safra e notícias de Juazeiro. Os preços iniciais são de exemplo.">
 <style>
 :root{color-scheme:light;--g:#0B5E3B;--g2:#22C55E;--l:#A3E635;--o:#F97316;--s:#E2E8F0;--mu:#5b6b7a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -74,4 +74,5 @@ function reg(){const p=S.p[cur],v=num('pr'),c=num('cx');if(!(v>0&&c>0))return;p.
 function add(){const n=$('nv').value.trim();if(n){S.p.push({n,cx:20,f:0,real:[],ex:[],saf:'000000000000'});save();draw()}}
 draw();
 fetch('https://raw.githubusercontent.com/isaacsilva900-pixel/cotafruta/main/precos.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{S.p.forEach(p=>{const n=j.frutas[p.n];if(!n)return;const m=new Map(p.real);Object.entries(n).forEach(x=>{m.set(...x);const l=REAL[p.n];if(l&&!l.some(y=>y[0]==x[0]))l.push(x)});p.real=[...m].sort()});if(j.fonte){const u=j.fonte;Object.keys(FT).forEach(k=>FT[k]=['Boletim/AMA Juazeiro',u])}save();draw()}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
