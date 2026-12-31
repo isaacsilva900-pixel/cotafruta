@@ -73,5 +73,5 @@ function saf(k,i){const a=[...S.p[k].saf];a[i]=(+a[i]+1)%3;S.p[k].saf=a.join('')
 function reg(){const p=S.p[cur],v=num('pr'),c=num('cx');if(!(v>0&&c>0))return;p.cx=c;const d=new Date().toLocaleDateString('sv');p.real=p.real.filter(x=>x[0]!=d);p.real.push([d,v/c]);p.real.sort();save();draw()}
 function add(){const n=$('nv').value.trim();if(n){S.p.push({n,cx:20,f:0,real:[],ex:[],saf:'000000000000'});save();draw()}}
 draw();
-fetch('precos.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{S.p.forEach(p=>{const n=j.frutas[p.n];if(!n)return;const m=new Map(p.real);Object.entries(n).forEach(x=>{m.set(...x);const l=REAL[p.n];if(l&&!l.some(y=>y[0]==x[0]))l.push(x)});p.real=[...m].sort()});if(j.fonte){const u=j.fonte;Object.keys(FT).forEach(k=>FT[k]=['Boletim/AMA Juazeiro',u])}save();draw()}).catch(()=>{});
+fetch('https://raw.githubusercontent.com/isaacsilva900-pixel/cotafruta/main/precos.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{S.p.forEach(p=>{const n=j.frutas[p.n];if(!n)return;const m=new Map(p.real);Object.entries(n).forEach(x=>{m.set(...x);const l=REAL[p.n];if(l&&!l.some(y=>y[0]==x[0]))l.push(x)});p.real=[...m].sort()});if(j.fonte){const u=j.fonte;Object.keys(FT).forEach(k=>FT[k]=['Boletim/AMA Juazeiro',u])}save();draw()}).catch(()=>{});
 </script></body></html>
