@@ -1,20 +1,36 @@
 """Baixa o boletim mais recente da AMA Juazeiro e atualiza precos.json."""
-import io, json, re, sys, html, datetime, pathlib, requests, pdfplumber
+import io, json, re, sys, html, unicodedata, datetime, pathlib, requests, pdfplumber
 from urllib.parse import urljoin
 H = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/130 Safari/537.36"}
 FRUTAS = {"Acerola": "Acerola", "Goiaba": "Goiaba 1ª", "Manga": "Manga Tommy 1ª",
           "Maracujá": "Maracujá 1ª", "Abacaxi": "Abacaxi", "Caju": "Caju"}
 
-def ler(texto):
-    d, m, a = re.search(r"Data:\s*(\d\d)/(\d\d)/(\d{4})", texto).groups()
+def sem_acento(t):
+    return "".join(c for c in unicodedata.normalize("NFKD", t) if not unicodedata.combining(c)).lower()
+
+PADROES = {"Acerola": r"acerola", "Goiaba": r"goiaba(?!\s*2)", "Manga": r"manga\s+tommy(?!\s*2)",
+           "Maracujá": r"maracuja(?!\s*2)", "Abacaxi": r"abacaxi", "Caju": r"caju"}
+
+def ler(texto, url=""):
+    t = sem_acento(texto)
+    m = re.search(r"(\d\d)\s*/\s*(\d\d)\s*/\s*(20\d\d)", t)
+    f = re.search(r"(20\d\d)-?(\d\d)-?(\d\d)", url.rsplit("/", 1)[-1])
+    if f:
+        data = "-".join(f.groups())
+    elif m:
+        data = f"{m[3]}-{m[2]}-{m[1]}"
+    else:
+        raise ValueError("sem data")
     precos = {}
-    for nome, linha in FRUTAS.items():
-        r = re.search(rf"^{linha}\s+(?:Cx|Cento|Kg|Sc)\s+\d+(?:\s+[\d.,]+){{3}}\s+([\d.,]+)\s*$", texto, re.M | re.I)
-        if r:
-            v = float(r[1].replace(".", "").replace(",", "."))
-            if v > 0:
-                precos[nome] = v
-    return f"{a}-{m}-{d}", precos
+    for nome, padrao in PADROES.items():
+        for resto in re.findall(rf"^\W*{padrao}\b(.*)$", t, re.M):
+            n = re.findall(r"\d+(?:\.\d{3})*,\d\d", resto)
+            if len(n) >= 2:
+                v = float(n[-1].replace(".", "").replace(",", "."))
+                if v > 0:
+                    precos[nome] = v
+                    break
+    return data, precos
 
 LISTA = "https://www.divulgapetrolina.com/category/cotacao-dos-hortifrutigranjeiros/"
 
@@ -49,13 +65,17 @@ def main():
     for url in links():
         try:
             with pdfplumber.open(io.BytesIO(baixar(url).content)) as p:
-                data, precos = ler("\n".join(pg.extract_text() or "" for pg in p.pages))
+                texto = "\n".join(pg.extract_text() or "" for pg in p.pages)
+            data, precos = ler(texto, url)
         except Exception as e:
             print("Ignorado:", url, e)
             continue
         if precos:
             lidos.append((data, precos, url))
             print("Lido:", data, precos)
+        else:
+            print("Sem frutas:", url, "| letras:", len(texto))
+            print(texto[:700])
     if not lidos:
         sys.exit("Nenhum boletim lido. precos.json não foi alterado.")
     for data, precos, _ in sorted(lidos):
